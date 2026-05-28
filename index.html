@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Nexus</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Animated background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="page-wrapper">
+
+    <!-- Left panel — decorative -->
+    <aside class="left-panel">
+      <div class="brand">
+        <div class="logo-mark">N</div>
+        <span class="brand-name">Nexus</span>
+      </div>
+      <div class="tagline-block">
+        <p class="tagline-small">Welcome back to</p>
+        <h1 class="tagline">Your <em>command</em><br/>center.</h1>
+      </div>
+      <div class="deco-line"></div>
+      <p class="deco-text">Built for engineers.<br/>Designed for humans.</p>
+    </aside>
+
+    <!-- Right panel — form -->
+    <main class="right-panel">
+      <div class="form-card" id="formCard">
+
+        <!-- Tab switcher: Login / Signup -->
+        <div class="tab-switcher">
+          <button class="tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+          <button class="tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+          <div class="tab-indicator" id="tabIndicator"></div>
+        </div>
+
+        <!-- ── LOGIN FORM ── -->
+        <form class="auth-form active" id="loginForm" novalidate>
+          <div class="field-group">
+            <label for="loginUser">Username</label>
+            <div class="input-wrap">
+              <input type="text" id="loginUser" placeholder="e.g. shivendra_24" autocomplete="username" />
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="loginPass">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+              <span class="input-icon toggle-pass" onclick="togglePass('loginPass', this)" title="Show/hide password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-meta">
+            <label class="remember-me">
+              <input type="checkbox" id="rememberMe" />
+              <span class="checkmark"></span>
+              Remember me
+            </label>
+            <a href="#" class="forgot-link" onclick="showForgot(event)">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary" onclick="handleLogin(event)">
+            <span class="btn-text">Log In</span>
+            <span class="btn-arrow">→</span>
+          </button>
+
+          <p class="switch-hint">No account? <a href="#" onclick="switchTab('signup'); return false;">Sign up free</a></p>
+        </form>
+
+        <!-- ── SIGNUP FORM ── -->
+        <form class="auth-form" id="signupForm" novalidate>
+          <div class="field-group">
+            <label for="signupUser">Username</label>
+            <div class="input-wrap">
+              <input type="text" id="signupUser" placeholder="Choose a username" autocomplete="username" />
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="signupEmail">Email</label>
+            <div class="input-wrap">
+              <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="signupPass">Password</label>
+            <div class="input-wrap">
+              <input type="password" id="signupPass" placeholder="Min 8 characters" autocomplete="new-password" />
+              <span class="input-icon toggle-pass" onclick="togglePass('signupPass', this)">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </span>
+            </div>
+            <div class="strength-bar" id="strengthBar">
+              <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <p class="strength-label" id="strengthLabel"></p>
+          </div>
+
+          <button type="submit" class="btn-primary" onclick="handleSignup(event)">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-arrow">→</span>
+          </button>
+
+          <p class="switch-hint">Already have an account? <a href="#" onclick="switchTab('login'); return false;">Log in</a></p>
+        </form>
+
+        <!-- ── FORGOT PASSWORD ── -->
+        <div class="auth-form" id="forgotForm">
+          <button class="back-btn" onclick="showForgotBack()">← Back to Login</button>
+          <div class="forgot-header">
+            <h2>Reset Password</h2>
+            <p>Enter your username or email and we'll send a reset link.</p>
+          </div>
+          <div class="field-group">
+            <label for="forgotInput">Username or Email</label>
+            <div class="input-wrap">
+              <input type="text" id="forgotInput" placeholder="you@example.com" />
+              <span class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+              </span>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="handleForgot()">
+            <span class="btn-text">Send Reset Link</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- Toast notification -->
+        <div class="toast" id="toast"></div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

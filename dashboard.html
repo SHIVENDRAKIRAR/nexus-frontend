@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Nexus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0c0d10;
+      --surface:   #13141a;
+      --glass:     rgba(255,255,255,0.04);
+      --border:    rgba(255,255,255,0.08);
+      --accent:    #e8c97a;
+      --accent-dim:#b89a4e;
+      --text:      #e8e6df;
+      --text-muted:#7a7870;
+      --green:     #6fcf97;
+      --red:       #e07070;
+      --radius:    14px;
+      --T:         0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    html, body { min-height:100vh; font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* ── Background ── */
+    .bg-grid {
+      position:fixed; inset:0; z-index:0;
+      background-image: linear-gradient(rgba(232,201,122,0.04) 1px,transparent 1px),
+                        linear-gradient(90deg,rgba(232,201,122,0.04) 1px,transparent 1px);
+      background-size:48px 48px;
+      mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black 40%,transparent 100%);
+    }
+    .bg-orb { position:fixed; z-index:0; border-radius:50%; filter:blur(90px); pointer-events:none; }
+    .orb-1  { width:520px; height:520px; background:radial-gradient(circle,rgba(232,201,122,0.10) 0%,transparent 70%); top:-160px; left:-160px; }
+    .orb-2  { width:400px; height:400px; background:radial-gradient(circle,rgba(100,130,200,0.07) 0%,transparent 70%); bottom:-100px; right:-80px; }
+
+    /* ── Layout ── */
+    .app { position:relative; z-index:1; display:flex; flex-direction:column; min-height:100vh; }
+
+    /* ── Navbar ── */
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:18px 40px;
+      border-bottom:1px solid var(--border);
+      background:rgba(13,14,16,0.7);
+      backdrop-filter:blur(12px);
+      position:sticky; top:0; z-index:100;
+    }
+    .nav-brand { display:flex; align-items:center; gap:10px; }
+    .logo-mark {
+      width:34px; height:34px; background:var(--accent); color:var(--bg);
+      font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:600;
+      display:flex; align-items:center; justify-content:center; border-radius:7px;
+    }
+    .brand-name { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; letter-spacing:0.1em; }
+    .nav-right  { display:flex; align-items:center; gap:16px; }
+    .nav-user   { font-size:13px; color:var(--text-muted); }
+    .nav-user span { color:var(--accent); font-weight:500; }
+    .btn-logout {
+      background:rgba(224,112,112,0.1); border:1px solid rgba(224,112,112,0.2);
+      color:var(--red); padding:7px 16px; border-radius:8px;
+      font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer;
+      transition:all var(--T);
+    }
+    .btn-logout:hover { background:rgba(224,112,112,0.2); border-color:var(--red); }
+
+    /* ── Main content ── */
+    main { flex:1; padding:40px; max-width:1100px; margin:0 auto; width:100%; }
+
+    /* ── Greeting ── */
+    .greeting { margin-bottom:36px; animation:fadeUp 0.5s ease both; }
+    .greeting-sub { font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; }
+    .greeting-title { font-family:'Cormorant Garamond',serif; font-size:clamp(28px,4vw,42px); font-weight:300; }
+    .greeting-title em { font-style:italic; color:var(--accent); }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:16px; margin-bottom:32px;
+    }
+    .stat-card {
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px;
+      transition:border-color var(--T), transform var(--T);
+      animation:fadeUp 0.5s ease both;
+    }
+    .stat-card:hover { border-color:rgba(232,201,122,0.2); transform:translateY(-2px); }
+    .stat-card:nth-child(2) { animation-delay:0.05s; }
+    .stat-card:nth-child(3) { animation-delay:0.10s; }
+    .stat-card:nth-child(4) { animation-delay:0.15s; }
+    .stat-label { font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; }
+    .stat-value { font-size:22px; font-weight:500; color:var(--text); }
+    .stat-value.accent { color:var(--accent); }
+    .stat-value.green  { color:var(--green); }
+    .stat-sub { font-size:11px; color:var(--text-muted); margin-top:4px; }
+
+    /* ── Profile card ── */
+    .grid-2 { display:grid; grid-template-columns:1fr 1.6fr; gap:20px; margin-bottom:24px; }
+    @media(max-width:768px) { .grid-2 { grid-template-columns:1fr; } main { padding:24px 16px; } nav { padding:14px 16px; } }
+
+    .card {
+      background:var(--glass); border:1px solid var(--border);
+      border-radius:var(--radius); padding:28px;
+      animation:fadeUp 0.5s 0.2s ease both;
+    }
+    .card-title {
+      font-size:11px; letter-spacing:0.15em; text-transform:uppercase;
+      color:var(--text-muted); margin-bottom:20px;
+    }
+
+    /* Profile */
+    .avatar {
+      width:72px; height:72px; border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--accent-dim));
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:400;
+      color:var(--bg); margin-bottom:16px;
+    }
+    .profile-name { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:300; margin-bottom:4px; }
+    .profile-email { font-size:13px; color:var(--text-muted); margin-bottom:16px; }
+    .badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(111,207,151,0.1); border:1px solid rgba(111,207,151,0.2);
+      color:var(--green); font-size:11px; padding:4px 10px; border-radius:20px;
+    }
+    .badge::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--green); }
+
+    /* Info rows */
+    .info-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px 0; border-bottom:1px solid var(--border); font-size:13px;
+    }
+    .info-row:last-child { border-bottom:none; }
+    .info-key   { color:var(--text-muted); }
+    .info-value { color:var(--text); font-weight:400; }
+    .info-value.mono { font-family:monospace; font-size:12px; color:var(--accent); letter-spacing:0.05em; }
+
+    /* Activity placeholder */
+    .activity-item {
+      display:flex; align-items:flex-start; gap:14px;
+      padding:14px 0; border-bottom:1px solid var(--border);
+    }
+    .activity-item:last-child { border-bottom:none; }
+    .activity-dot {
+      width:8px; height:8px; border-radius:50%;
+      margin-top:5px; flex-shrink:0;
+    }
+    .activity-text { font-size:13px; line-height:1.6; }
+    .activity-time { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+    /* Token display */
+    .token-box {
+      background:rgba(0,0,0,0.3); border:1px solid var(--border);
+      border-radius:8px; padding:12px 14px;
+      font-family:monospace; font-size:11px;
+      color:var(--accent); word-break:break-all; line-height:1.6;
+      margin-top:12px; max-height:80px; overflow-y:auto;
+    }
+    .copy-btn {
+      background:none; border:1px solid var(--border); color:var(--text-muted);
+      font-family:'DM Sans',sans-serif; font-size:12px; padding:5px 12px;
+      border-radius:6px; cursor:pointer; margin-top:8px;
+      transition:all var(--T);
+    }
+    .copy-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    /* Loading skeleton */
+    .skeleton { background:rgba(255,255,255,0.06); border-radius:4px; animation:pulse 1.5s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Token expiry warning */
+    .expiry-banner {
+      display:none; align-items:center; gap:12px;
+      background:rgba(224,112,112,0.1); border:1px solid rgba(224,112,112,0.2);
+      border-radius:10px; padding:12px 18px; margin-bottom:24px;
+      font-size:13px; color:var(--red); animation:fadeUp 0.3s ease both;
+    }
+    .expiry-banner.show { display:flex; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="app">
+    <nav>
+      <div class="nav-brand">
+        <div class="logo-mark">N</div>
+        <span class="brand-name">Nexus</span>
+      </div>
+      <div class="nav-right">
+        <p class="nav-user">Logged in as <span id="navUsername">…</span></p>
+        <button class="btn-logout" onclick="logout()">Log Out</button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- Token expiry warning -->
+      <div class="expiry-banner" id="expiryBanner">
+        ⚠️ Your session is expiring soon. <a href="index.html" style="color:var(--accent); margin-left:6px;">Log in again →</a>
+      </div>
+
+      <!-- Greeting -->
+      <div class="greeting">
+        <p class="greeting-sub">Overview</p>
+        <h1 class="greeting-title">Hello, <em id="greetName">…</em></h1>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <p class="stat-label">Account Status</p>
+          <p class="stat-value green" id="statStatus">Active ✓</p>
+          <p class="stat-sub">All systems normal</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Member Since</p>
+          <p class="stat-value accent" id="statSince">—</p>
+          <p class="stat-sub">Registration date</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Session</p>
+          <p class="stat-value" id="statExpiry">30 min</p>
+          <p class="stat-sub">Token expires in</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">User ID</p>
+          <p class="stat-value accent" id="statId">—</p>
+          <p class="stat-sub">Unique identifier</p>
+        </div>
+      </div>
+
+      <!-- Profile + Activity -->
+      <div class="grid-2">
+
+        <!-- Profile card -->
+        <div class="card">
+          <p class="card-title">Profile</p>
+          <div class="avatar" id="avatarLetter">?</div>
+          <p class="profile-name" id="profileName">Loading…</p>
+          <p class="profile-email" id="profileEmail">—</p>
+          <span class="badge">Active Account</span>
+
+          <div style="margin-top:24px;">
+            <div class="info-row">
+              <span class="info-key">Username</span>
+              <span class="info-value" id="infoUsername">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Email</span>
+              <span class="info-value" id="infoEmail">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Joined</span>
+              <span class="info-value" id="infoJoined">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+
+          <!-- Recent activity -->
+          <div class="card" style="animation-delay:0.25s;">
+            <p class="card-title">Recent Activity</p>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green);"></div>
+              <div>
+                <p class="activity-text">Successful login</p>
+                <p class="activity-time" id="loginTime">Just now</p>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--accent);"></div>
+              <div>
+                <p class="activity-text">Account created</p>
+                <p class="activity-time" id="createdTime">—</p>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--text-muted);"></div>
+              <div>
+                <p class="activity-text" style="color:var(--text-muted);">More activity coming soon…</p>
+                <p class="activity-time">Feature placeholder</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- JWT Token (dev helper) -->
+          <div class="card" style="animation-delay:0.3s;">
+            <p class="card-title">JWT Access Token <span style="color:var(--accent); font-size:10px;">(dev)</span></p>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
+              Send this as <code style="color:var(--accent);">Authorization: Bearer &lt;token&gt;</code> for protected API calls.
+            </p>
+            <div class="token-box" id="tokenBox">Loading…</div>
+            <button class="copy-btn" onclick="copyToken()">Copy Token</button>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
